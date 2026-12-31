@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Employee Search</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background-color: cadetblue;}
+    input, select { padding: 8px; margin-right: 8px; width: 150px;}
+    table { border-collapse: collapse; margin-top: 20px; width: 500px; background-color: antiquewhite; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: hsl(70, 11%, 78%); }
+  </style>
+</head>
+<body>
+  <h2>Employee Search</h2>
+ 
+  <input type="text" id="search" placeholder="Search by name">
+ 
+  <select id="department">
+    <option value="">All Departments</option>
+    <option value="IT">IT</option>
+    <option value="HR">HR</option>
+    <option value="Sales">Sales</option>
+  </select>
+ 
+  <select id="sort">
+    <option value="">Sort by salary</option>
+    <option value="low">Low to High</option>
+    <option value="high">High to Low</option>
+  </select>
+ 
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Department</th><th>Salary</th></tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+ 
+  <p id="message"></p>
+ 
+  <script>
+    const employees = [
+      { name: "Shashi", department: "IT", salary: 50000 },
+      { name: "Sujeeth", department: "HR", salary: 40000 },
+      { name: "Ravi", department: "Sales", salary: 35000 },
+      { name: "Ajay", department: "IT", salary: 65000 },
+      { name: "Hakeem", department: "Sales", salary: 45000 },
+      { name: "Akhil", department: "HR", salary: 55000 }
+  ];
+ 
+    const search = document.getElementById("search");
+    const department = document.getElementById("department");
+    const sort = document.getElementById("sort");
+    const list = document.getElementById("list");
+    const message = document.getElementById("message");
+ 
+    const showEmployees = () => {
+      const name = search.value.toLowerCase();
+      const dept = department.value;
+      const order = sort.value;
+ 
+      // filter(): keep employees that match the name AND the department
+      const result = employees.filter((emp) =>
+        emp.name.toLowerCase().includes(name) &&
+        (dept === "" || emp.department === dept)
+      );
+ 
+      // sort(): order by salary
+      if (order === "low") result.sort((a, b) => a.salary - b.salary);
+      if (order === "high") result.sort((a, b) => b.salary - a.salary);
+ 
+      // map(): turn each employee into a table row
+      const rows = result.map((emp) =>
+        `<tr><td>${emp.name}</td><td>${emp.department}</td><td>${emp.salary}</td></tr>`
+      );
+ 
+      // forEach(): add each row to the page
+      list.innerHTML = "";
+      rows.forEach((row) => {
+        list.innerHTML += row;
+      });
+ 
+      // message when nothing matches
+      message.textContent = result.length === 0 ? "No employees found" : "";
+    };
+ 
+    // event handling: run again whenever something changes
+    search.addEventListener("input", showEmployees);
+    department.addEventListener("change", showEmployees);
+    sort.addEventListener("change", showEmployees);
+ 
+    showEmployees();
+  </script>
+</body>
+</html>

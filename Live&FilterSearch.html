@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Search Application</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        input, select, button {
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        input, select {
+            flex: 1;
+            min-width: 180px;
+            background: white;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .employee-count {
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        #employeeList {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 20px;
+        }
+
+        .employee {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .employee:hover {
+            transform: translateY(-4px);
+        }
+
+        .employee h3 {
+            margin-top: 0;
+            color: #2563eb;
+        }
+
+        .employee p {
+            color: #555;
+        }
+
+        .salary {
+            font-weight: bold;
+            color: #16a34a !important;
+        }
+
+        #message {
+            text-align: center;
+            color: #dc2626;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .filter-section {
+                flex-direction: column;
+            }
+
+            input, select, button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Employee Search Application</h1>
+
+        <!-- Search and Filters -->
+        <div class="filter-section">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search employee by name"
+                aria-label="Search employee by name"
+            >
+
+            <select id="departmentFilter" aria-label="Filter by department">
+                <option value="All">All Departments</option>
+            </select>
+
+            <select id="salarySort" aria-label="Sort by salary">
+                <option value="None">Default Order</option>
+                <option value="low">Salary: Low to High</option>
+                <option value="high">Salary: High to Low</option>
+            </select>
+
+            <button id="clearButton" type="button">
+                Clear Filters
+            </button>
+
+        </div>
+
+        <!-- Employee Count -->
+        <p class="employee-count" id="employeeCount"></p>
+
+        <!-- Employee Cards -->
+        <div id="employeeList"></div>
+
+        <!-- No Results Message -->
+        <p id="message" role="status" aria-live="polite"></p>
+
+    </div>
+
+    <script>
+
+        // 1. Employee Data
+
+        const employees = [
+            { id: 1, name: "Funny", department: "IT", salary: 30000 },
+            { id: 2, name: "Honey", department: "Non-IT", salary: 35000 },
+            { id: 3, name: "Ezekiah", department: "HR", salary: 40000 },
+            { id: 4, name: "Francis", department: "Teacher", salary: 25000 },
+            { id: 5, name: "Nehemiah", department: "Police", salary: 45000 },
+            { id: 6, name: "Joshna", department: "Army", salary: 50000 },
+            { id: 7, name: "Sudhakar", department: "Navy", salary: 55000 },
+            { id: 8, name: "Preetham", department: "Air Force", salary: 60000 }
+        ];
+
+
+        // 2. Get HTML Elements
+
+        const searchInput = document.getElementById("searchInput");
+        const departmentFilter = document.getElementById("departmentFilter");
+        const salarySort = document.getElementById("salarySort");
+        const employeeList = document.getElementById("employeeList");
+        const message = document.getElementById("message");
+        const employeeCount = document.getElementById("employeeCount");
+        const clearButton = document.getElementById("clearButton");
+
+
+        // 3. Get Unique Departments Using Set
+
+        const departments = [
+            ...new Set(employees.map(employee => employee.department))
+        ];
+
+
+        // 4. Add Departments Dynamically
+
+        departments.forEach(department => {
+
+            const option = document.createElement("option");
+
+            option.value = department;
+            option.textContent = department;
+
+            departmentFilter.appendChild(option);
+
+        });
+
+
+        // 5. Display Employees
+
+        function displayEmployees() {
+
+            const searchText = searchInput.value.toLowerCase().trim();
+
+            const selectedDepartment = departmentFilter.value;
+
+            const selectedSort = salarySort.value;
+
+
+            // Filter Employees
+
+            let filteredEmployees = employees.filter(employee => {
+
+                const matchesName = employee.name
+                    .toLowerCase()
+                    .includes(searchText);
+
+                const matchesDepartment =
+                    selectedDepartment === "All" ||
+                    employee.department === selectedDepartment;
+
+                return matchesName && matchesDepartment;
+
+            });
+
+
+            // Sort Employees By Salary
+
+            if (selectedSort === "low") {
+
+                filteredEmployees.sort((a, b) => a.salary - b.salary);
+
+            } else if (selectedSort === "high") {
+
+                filteredEmployees.sort((a, b) => b.salary - a.salary);
+
+            }
+
+
+            // Clear Previous Results
+
+            employeeList.innerHTML = "";
+            message.textContent = "";
+
+
+            // Update Employee Count
+
+            employeeCount.textContent =
+                `Showing ${filteredEmployees.length} of ${employees.length} employees`;
+
+
+            // Check If Employees Exist
+
+            if (filteredEmployees.length === 0) {
+
+                message.textContent = "No employees found!";
+
+                return;
+
+            }
+
+
+            // Create Employee Cards
+
+            const employeeCards = filteredEmployees.map(employee => {
+
+                const card = document.createElement("div");
+
+                card.className = "employee";
+
+
+                const name = document.createElement("h3");
+
+                name.textContent = employee.name;
+
+
+                const id = document.createElement("p");
+
+                id.textContent = `Employee ID: ${employee.id}`;
+
+
+                const department = document.createElement("p");
+
+                department.textContent =
+                    `Department: ${employee.department}`;
+
+
+                const salary = document.createElement("p");
+
+                salary.className = "salary";
+
+                salary.textContent =
+                    `Salary: ₹${employee.salary.toLocaleString("en-IN")}`;
+
+
+                card.append(name, id, department, salary);
+
+                return card;
+
+            });
+
+
+            // Add Cards To DOM
+
+            employeeCards.forEach(card => {
+
+                employeeList.appendChild(card);
+
+            });
+
+        }
+
+        // 6. Event Listeners
+
+        searchInput.addEventListener("input", displayEmployees);
+
+        departmentFilter.addEventListener("change", displayEmployees);
+
+        salarySort.addEventListener("change", displayEmployees);
+
+        // 7. Clear Filters
+
+        clearButton.addEventListener("click", () => {
+
+            searchInput.value = "";
+
+            departmentFilter.value = "All";
+
+            salarySort.value = "None";
+
+            displayEmployees();
+
+        });
+
+        // 8. Initial Display
+
+        displayEmployees();
+
+    </script>
+
+</body>
+</html>
